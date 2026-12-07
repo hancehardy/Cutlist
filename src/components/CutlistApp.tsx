@@ -178,7 +178,9 @@ export function CutlistApp({ jobId, initialDoc, initialShop, user, initialOrder 
       </div>
 
       {/* ============ REPORTS ============ */}
-      <div data-reports="1" className="flex min-w-0 flex-[2_1_520px] flex-col gap-3.5">
+      {/* On the Configure tab, with the two columns side by side, this column stays in view while the cabinet list
+          scrolls; a configurator taller than the window scrolls inside it. Reports keep the page's own scroll. */}
+      <div data-reports="1" className={`flex min-w-0 flex-[2_1_520px] flex-col gap-3.5 ${tab === 'config' ? 'min-[1180px]:sticky min-[1180px]:top-5 min-[1180px]:max-h-[calc(100vh-2.5rem)]' : ''}`}>
         <div data-print-hide="1" className="flex flex-wrap items-center gap-1">
           {tabs.map(([k, label]) => (
             <button key={k} onClick={() => setTab(k)}
@@ -193,7 +195,7 @@ export function CutlistApp({ jobId, initialDoc, initialShop, user, initialOrder 
         </div>
 
         {show('config') && (
-          <div className={locked ? 'pointer-events-none opacity-60' : ''} aria-disabled={locked}>
+          <div className={`min-h-0 min-[1180px]:overflow-y-auto ${locked ? 'pointer-events-none opacity-60' : ''}`} aria-disabled={locked}>
           <Configurator cabs={cabs} built={result.cabs} catalog={shop.catalog} d={result.d} f={f} selId={selCabId ?? null} selSec={selSec}
             onSelect={select} onSelectSec={setSelSec}
             onLayout={(id, layout: SectionInput[] | null) => upd(id, { layout })} onSaveBox={saveBox} />
