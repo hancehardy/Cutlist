@@ -10,7 +10,7 @@ export async function POST(req: Request) {
   const body = await req.json().catch(() => ({}));
   const found = findUserWithPassword(String(body?.username ?? ''));
   if (!found || !verifyPassword(String(body?.password ?? ''), found.password)) {
-    return NextResponse.json({ error: 'Wrong username or password.' }, { status: 401 });
+    return NextResponse.json({ error: 'Wrong username, email or password.' }, { status: 401 });
   }
   const { password: _pw, ...user } = found;
   void _pw;
