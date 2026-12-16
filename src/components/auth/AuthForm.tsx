@@ -6,6 +6,26 @@ import { useRouter } from 'next/navigation';
 const label = 'flex flex-col gap-1 text-[11px] font-bold tracking-[0.14em] text-muted uppercase';
 const input = 'field px-2.5 py-2 text-[15px] tracking-normal text-ink normal-case';
 
+/** A password box. With `reveal`, an eye button in the field shows or hides what was typed. */
+function PasswordInput({ value, onChange, autoComplete, name, reveal = false }: { value: string; onChange: (v: string) => void; autoComplete: string; name: string; reveal?: boolean }) {
+  const [shown, setShown] = useState(false);
+  if (!reveal) return <input type="password" value={value} onChange={e => onChange(e.target.value)} autoComplete={autoComplete} className={input} />;
+  return (
+    <div className="relative flex">
+      <input type={shown ? 'text' : 'password'} value={value} onChange={e => onChange(e.target.value)} autoComplete={autoComplete}
+        autoCapitalize="off" autoCorrect="off" spellCheck={false} className={`${input} min-w-0 flex-1 pr-10`} />
+      <button type="button" onClick={() => setShown(s => !s)} aria-pressed={shown} aria-label={shown ? `Hide ${name}` : `Show ${name}`} title={shown ? 'Hide' : 'Show'}
+        className="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-md border-none bg-transparent text-muted hover:text-ink">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
+          <circle cx="12" cy="12" r="3" />
+          {shown && <path d="M4 4l16 16" />}
+        </svg>
+      </button>
+    </div>
+  );
+}
+
 /** Sign-in and sign-up card. `first` means no account exists yet, so this sign-up creates the admin. */
 export function AuthForm({ mode, first = false }: { mode: 'login' | 'signup'; first?: boolean }) {
   const router = useRouter();
@@ -43,15 +63,15 @@ export function AuthForm({ mode, first = false }: { mode: 'login' | 'signup'; fi
             </div>
           )}
         </div>
-        <label className={label}>Username
-          <input value={username} onChange={e => setUsername(e.target.value)} autoComplete="username" autoFocus className={input} />
+        <label className={label}>Username or email
+          <input value={username} onChange={e => setUsername(e.target.value)} autoComplete="username" inputMode="email" autoCapitalize="off" autoCorrect="off" spellCheck={false} autoFocus className={input} />
         </label>
         <label className={label}>Password
-          <input type="password" value={password} onChange={e => setPassword(e.target.value)} autoComplete={signup ? 'new-password' : 'current-password'} className={input} />
+          <PasswordInput value={password} onChange={setPassword} autoComplete={signup ? 'new-password' : 'current-password'} name="password" reveal={signup} />
         </label>
         {signup && (
           <label className={label}>Confirm password
-            <input type="password" value={confirm} onChange={e => setConfirm(e.target.value)} autoComplete="new-password" className={input} />
+            <PasswordInput value={confirm} onChange={setConfirm} autoComplete="new-password" name="confirm password" reveal />
           </label>
         )}
         {err && <div className="rounded-lg bg-err-bg px-3 py-2 text-xs text-err">{err}</div>}

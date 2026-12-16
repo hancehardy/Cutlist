@@ -11,7 +11,7 @@ export async function POST(req: Request) {
   const username = String(body?.username ?? ''), password = String(body?.password ?? '');
   const err = usernameError(username) ?? passwordError(password);
   if (err) return NextResponse.json({ error: err }, { status: 400 });
-  if (findUserWithPassword(username)) return NextResponse.json({ error: 'That username is taken.' }, { status: 409 });
+  if (findUserWithPassword(username)) return NextResponse.json({ error: username.includes('@') ? 'That email address already has an account.' : 'That username is taken.' }, { status: 409 });
   const first = countUsers() === 0;
   const user = createUser(username, hashPassword(password), first ? 'admin' : 'user');
   if (first) claimOrphanJobs(user.id);

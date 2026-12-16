@@ -18,6 +18,9 @@ describe('passwords', () => {
     expect(usernameError('.jo')).toMatch(/start with/);
     expect(usernameError('shop admin')).toMatch(/letters, digits/);
     expect(usernameError(' hance.hardy-1 ')).toBeNull();
+    // An email address is a username too, however long; a malformed one is refused.
+    for (const ok of ['pat@example.com', ' Pat.Smith+shop@mail.example.co.uk ', 'a_b%c-d@sub-domain.example.org', 'a.very.long.address.for.a.cabinet.shop@example.com']) expect(usernameError(ok)).toBeNull();
+    for (const bad of ['pat@', '@example.com', 'pat@example', 'pat@@example.com', 'pat smith@example.com', 'pat@exa mple.com', 'pat@-example.com', 'pat@example..com', `${'x'.repeat(250)}@example.com`]) expect(usernameError(bad)).toMatch(/email address/);
     expect(passwordError('short')).toMatch(/at least 8/);
     expect(passwordError('long enough')).toBeNull();
   });
